@@ -1,9 +1,9 @@
 <?php
 // Configuración de la base de datos
-$host = '127.0.0.1';       // o 'localhost'
-$db   = 'prestamos_db';    // El nombre de tu base de datos
-$user = 'root';            // Tu usuario de MySQL (usualmente 'root')
-$pass = '';                // Tu contraseña de MySQL (déjala vacía si no tienes)
+$host = 'localhost';       // o 'localhost'
+$db   = 'a0040079_presta';    // El nombre de tu base de datos
+$user = 'a0040079_presta';            // Tu usuario de MySQL (usualmente 'root')
+$pass = 'lo09vusuWO';                // Tu contraseña de MySQL (déjala vacía si no tienes)
 $charset = 'utf8mb4';
 
 // Data Source Name (DSN)
