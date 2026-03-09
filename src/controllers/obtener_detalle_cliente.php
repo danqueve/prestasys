@@ -60,7 +60,7 @@ try {
     echo json_encode($response);
 
 } catch (Exception $e) {
-    echo json_encode(['error' => 'Error de servidor: ' . $e->getMessage()]);
+    echo json_encode(['error' => 'Error de servidor, intente nuevamente.']);
     http_response_code(500);
 }
 ?>

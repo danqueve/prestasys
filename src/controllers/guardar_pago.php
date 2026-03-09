@@ -108,7 +108,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         // --- 7. REVERTIR TRANSACCIÓN SI ALGO FALLÓ ---
         $pdo->rollBack();
         
-        $_SESSION['mensaje'] = "Error al guardar el pago: " . $e->getMessage();
+        error_log($e->getMessage()); $_SESSION['mensaje'] = "Error al guardar el pago:  Intente nuevamente.";
         $_SESSION['mensaje_tipo'] = 'error';
     }
 

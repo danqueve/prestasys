@@ -54,7 +54,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         }
 
     } catch (PDOException $e) {
-        $_SESSION['mensaje'] = "Error al registrar: " . $e->getMessage();
+        error_log($e->getMessage()); $_SESSION['mensaje'] = "Error al registrar:  Intente nuevamente.";
         $_SESSION['mensaje_tipo'] = 'error';
         header("Location: ../../public/index.php?vista=registro");
         exit;

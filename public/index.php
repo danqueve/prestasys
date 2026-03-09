@@ -9,18 +9,23 @@ if (isset($_GET['vista']) && $_GET['vista'] == 'logout') {
     exit;
 }
 
-// 3. Incluir el archivo de conexión
+// 3. Incluir el archivo de conexión y helpers
 require_once '../config/database.php';
+require_once '../src/helpers.php';
 
 // 4. Incluir el Header
-// Se muestra solo si el usuario está logueado Y no está en las páginas de login/registro
 $vista_actual = $_GET['vista'] ?? 'login';
-if (isset($_SESSION['usuario_id']) && $vista_actual != 'login' && $vista_actual != 'registro') {
-    require_once '../templates/header.php';
-} elseif (!isset($_SESSION['usuario_id']) && $vista_actual != 'login' && $vista_actual != 'registro') {
-    // Si no está logueado y no intenta ir a login/registro, forzar a login
-    header('Location: index.php?vista=login');
-    exit;
+
+if ($vista_actual === 'login' || $vista_actual === 'registro') {
+    require_once '../templates/header_auth.php';
+} else {
+    // Para rutas que no son auth, obligamos a que esté logueado
+    if (isset($_SESSION['usuario_id'])) {
+        require_once '../templates/header.php';
+    } else {
+        header('Location: index.php?vista=login');
+        exit;
+    }
 }
 
 // 5. Lógica de enrutamiento
@@ -35,25 +40,29 @@ switch ($vista) {
     case 'registro':
         require_once '../src/views/registro_usuario.php';
         break;
-        
+
     case 'dashboard':
-        require_once '../src/views/dashboard.php';
+        require_once '../src/controllers/DashboardController.php';
+        $controller = new DashboardController($pdo);
+        $controller->index();
         break;
-        
+
     case 'detalle_cliente':
         require_once '../src/views/detalle_cliente.php';
         break;
-        
+
     case 'clientes':
         require_once '../src/views/clientes.php';
         break;
-        
+
     case 'atrasados':
         require_once '../src/views/atrasados.php';
         break;
-        
+
     case 'caja':
-        require_once '../src/views/caja.php';
+        require_once '../src/controllers/CajaController.php';
+        $controller = new CajaController($pdo);
+        $controller->index();
         break;
 
     // --- NUEVAS RUTAS AÑADIDAS ---
@@ -80,9 +89,9 @@ switch ($vista) {
 }
 
 // 7. Incluir el Footer
-// (Igual que el header, con la misma lógica)
-if (isset($_SESSION['usuario_id']) && $vista_actual != 'login' && $vista_actual != 'registro') {
+if ($vista_actual === 'login' || $vista_actual === 'registro') {
+    require_once '../templates/footer_auth.php';
+} elseif (isset($_SESSION['usuario_id'])) {
     require_once '../templates/footer.php';
 }
 ?>
-

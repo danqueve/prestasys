@@ -9,7 +9,7 @@ if (!isset($_SESSION['usuario_id'])) {
 $cliente_a_renovar = null;
 $abrir_modal_renovar = false;
 if (isset($_GET['renovar_id'])) {
-    $renovar_id = (int)$_GET['renovar_id'];
+    $renovar_id = (int) $_GET['renovar_id'];
     try {
         $stmt_renovar = $pdo->prepare("SELECT * FROM clientes WHERE id = ?");
         $stmt_renovar->execute([$renovar_id]);
@@ -21,7 +21,8 @@ if (isset($_GET['renovar_id'])) {
             $_SESSION['mensaje_tipo'] = 'error';
         }
     } catch (Exception $e) {
-        $_SESSION['mensaje'] = "Error al buscar cliente: " . $e->getMessage();
+        error_log($e->getMessage());
+        $_SESSION['mensaje'] = "Error al buscar cliente:  Intente nuevamente.";
         $_SESSION['mensaje_tipo'] = 'error';
     }
 }
@@ -75,7 +76,7 @@ try {
     $stmt->execute($params);
     $clientes = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (Exception $e) {
-    $_SESSION['mensaje'] = "Error al cargar clientes: " . $e.getMessage();
+    $_SESSION['mensaje'] = "Error al cargar clientes: " . $e->getMessage();
     $_SESSION['mensaje_tipo'] = 'error';
     $clientes = [];
 }
@@ -97,6 +98,7 @@ if (!empty($search_nombre)) {
 }
 ?>
 
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <div x-data="{ 
     openModal: <?= $abrir_modal_renovar ? 'true' : 'false' ?>, 
     openPagoModal: false, 
@@ -104,12 +106,13 @@ if (!empty($search_nombre)) {
 }">
 
     <!-- Título y Botón Nuevo Cliente -->
-    <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
-        <h1 class="text-3xl font-bold text-white">
+    <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+        <h1 class="text-3xl font-black text-slate-900 dark:text-white tracking-tight">
             Gestión de Clientes
         </h1>
-        <button @click="openModal = true" class="w-full md:w-auto bg-blue-600 text-white py-2 px-4 rounded-md font-semibold hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <ion-icon name="add-outline" class="align-middle mr-1"></ion-icon>
+        <button @click="openModal = true"
+            class="w-full md:w-auto bg-blue-600 text-white py-3 px-6 rounded-full font-semibold tracking-wide hover:bg-blue-700 hover:shadow-lg hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 transition-all duration-200 shadow-sm flex items-center justify-center gap-2">
+            <ion-icon name="add-outline" class="text-xl"></ion-icon>
             Nuevo Cliente
         </button>
     </div>
@@ -117,50 +120,64 @@ if (!empty($search_nombre)) {
     <!-- Mensajes de feedback -->
     <?php
     if (isset($_SESSION['mensaje'])): ?>
-        <div class="p-4 mb-4 text-sm 
+        <div class="p-4 mb-6 text-sm 
             <?php if ($_SESSION['mensaje_tipo'] == 'error'): ?>
-                bg-red-900 border border-red-700 text-red-100
+                bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400
             <?php else: ?>
-                bg-green-900 border border-green-700 text-green-100
+                bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400
             <?php endif; ?>
-            rounded-md" role="alert">
-            <?php 
-                echo $_SESSION['mensaje']; 
-                unset($_SESSION['mensaje']);
-                unset($_SESSION['mensaje_tipo']);
+            rounded-xl shadow-sm flex items-center gap-3" role="alert">
+            <ion-icon name="<?= $_SESSION['mensaje_tipo'] == 'error' ? 'alert-circle' : 'checkmark-circle' ?>"
+                class="text-xl"></ion-icon>
+            <?php
+            echo $_SESSION['mensaje'];
+            unset($_SESSION['mensaje']);
+            unset($_SESSION['mensaje_tipo']);
             ?>
         </div>
     <?php endif; ?>
 
     <!-- Filtros y Búsqueda -->
-    <div class="bg-slate-800 rounded-lg shadow-lg p-4 mb-6">
+    <div
+        class="bg-white dark:bg-slate-900 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] p-6 mb-10 border border-slate-100 dark:border-slate-800">
         <form method="GET" action="index.php">
             <input type="hidden" name="vista" value="clientes">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div>
-                    <label class="block text-sm font-medium text-slate-300 mb-2">Filtrar por Día de Pago</label>
+                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Filtrar por Día
+                        de Pago</label>
                     <div class="flex flex-wrap gap-2">
                         <?php $dias = ['L', 'M', 'X', 'J', 'V', 'S']; ?>
                         <?php foreach ($dias as $i => $dia): ?>
                             <?php $dia_num = $i + 1; ?>
                             <a href="index.php?vista=clientes&dia_filtro=<?php echo $dia_num; ?>&search_nombre=<?php echo htmlspecialchars($search_nombre); ?>"
-                               class="w-8 h-8 flex items-center justify-center rounded-full text-sm font-semibold transition-colors
-                                      <?php echo ($dia_filtro == $dia_num) ? 'bg-blue-600 text-white shadow-lg' : 'bg-slate-700 text-slate-300 hover:bg-slate-600'; ?>">
+                                class="w-10 h-10 flex items-center justify-center rounded-full text-sm font-bold transition-all shadow-sm
+                                      <?php echo ($dia_filtro == $dia_num) ? 'bg-blue-600 text-white shadow-md transform -translate-y-0.5 ring-2 ring-blue-600 ring-offset-2 dark:ring-offset-slate-900' : 'bg-slate-50 border border-slate-200 text-slate-600 hover:bg-slate-100 dark:bg-slate-800/50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-700'; ?>">
                                 <?php echo $dia; ?>
                             </a>
                         <?php endforeach; ?>
                     </div>
                 </div>
                 <div>
-                    <label for="search_nombre" class="block text-sm font-medium text-slate-300 mb-2">Buscar por Nombre o Apellido</label>
-                    <input type="text" id="search_nombre" name="search_nombre" class="w-full input-dark" 
-                           value="<?php echo htmlspecialchars($search_nombre); ?>" placeholder="Ej: Juan Pérez">
+                    <label for="search_nombre"
+                        class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Buscar
+                        Cliente</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400">
+                            <ion-icon name="search-outline"></ion-icon>
+                        </span>
+                        <input type="text" id="search_nombre" name="search_nombre"
+                            class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-sm transition-all outline-none"
+                            value="<?php echo htmlspecialchars($search_nombre); ?>" placeholder="Juan Pérez">
+                    </div>
                 </div>
-                <div class="flex items-end gap-2">
-                    <button type="submit" class="w-full md:w-auto bg-blue-600 text-white py-2 px-4 rounded-md font-semibold hover:bg-blue-700">
-                        Filtrar
+                <div class="flex items-end gap-3">
+                    <button type="submit"
+                        class="w-full md:w-auto bg-blue-600 text-white py-3 px-6 rounded-full font-semibold hover:bg-blue-700 hover:shadow-lg focus:ring-2 focus:ring-offset-2 focus:ring-blue-600 transition-all duration-200">
+                        Buscar
                     </button>
-                    <a href="index.php?vista=clientes" class="w-full md:w-auto bg-slate-600 text-white text-center py-2 px-4 rounded-md font-semibold hover:bg-slate-500">
+                    <a href="index.php?vista=clientes"
+                        class="w-full md:w-auto bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm text-slate-700 dark:text-slate-200 text-center py-3 px-6 rounded-full font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
                         Limpiar
                     </a>
                 </div>
@@ -169,37 +186,36 @@ if (!empty($search_nombre)) {
     </div>
 
     <!-- MODAL PARA NUEVO CLIENTE/PRÉSTAMO -->
-    <div x-show="openModal" 
-         x-transition:enter="ease-out duration-300" 
-         x-transition:enter-start="opacity-0" 
-         x-transition:enter-end="opacity-100" 
-         x-transition:leave="ease-in duration-200" 
-         x-transition:leave-start="opacity-100" 
-         x-transition:leave-end="opacity-0" 
-         class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4 overflow-y-auto"
-         @click.away="openModal = false"
-         style="display: none;">
-        
-        <div @click.stop class="bg-slate-800 rounded-lg shadow-xl w-full max-w-3xl max-h-[95vh] flex flex-col" 
-             x-show="openModal" 
-             x-transition:enter="ease-out duration-300" 
-             x-transition:enter-start="opacity-0 scale-90" 
-             x-transition:enter-end="opacity-100 scale-100" 
-             x-transition:leave="ease-in duration-200" 
-             x-transition:leave-start="opacity-100 scale-100" 
-             x-transition:leave-end="opacity-0 scale-90">
-            
-            <div class="flex justify-between items-center border-b border-slate-700 p-4 sticky top-0 bg-slate-800 z-10">
-                <h3 class="text-xl font-semibold text-white">
-                    <?= $abrir_modal_renovar ? 'Renovar Crédito a Cliente Existente' : 'Registrar Nuevo Cliente y Préstamo' ?>
+    <div x-show="openModal" x-transition:enter="ease-out duration-300"
+        x-transition:enter-start="opacity-0 backdrop-blur-none" x-transition:enter-end="opacity-100 backdrop-blur-sm"
+        x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 backdrop-blur-sm"
+        x-transition:leave-end="opacity-0 backdrop-blur-none"
+        class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 overflow-y-auto"
+        @click.away="openModal = false" style="display: none;">
+
+        <div @click.stop
+            class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-3xl max-h-[95vh] flex flex-col relative overflow-hidden ring-1 ring-slate-200 dark:ring-slate-800"
+            x-show="openModal" x-transition:enter="ease-out duration-300 delay-100"
+            x-transition:enter-start="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95"
+            x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-200"
+            x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave-end="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95">
+
+            <div
+                class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 p-6 sticky top-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md z-10">
+                <h3 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-3">
+                    <div class="bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 p-2 rounded-xl">
+                        <ion-icon name="person-add" class="text-xl"></ion-icon>
+                    </div>
+                    <?= $abrir_modal_renovar ? 'Renovar Crédito' : 'Nuevo Cliente y Préstamo' ?>
                 </h3>
-                <button @click="openModal = false" class="text-slate-400 hover:text-white">
-                    <ion-icon name="close-outline" class="text-3xl"></ion-icon>
+                <button @click="openModal = false"
+                    class="text-slate-400 hover:text-slate-600 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 p-2 rounded-full transition-colors">
+                    <ion-icon name="close" class="text-2xl"></ion-icon>
                 </button>
             </div>
 
-            <form action="../src/controllers/guardar_cliente_prestamo.php" method="POST" 
-                  x-data="{ 
+            <form action="../src/controllers/guardar_cliente_prestamo.php" method="POST" x-data="{ 
                       frecuencia: 'semanal', 
                       cantidad_cuotas: '', 
                       monto_cuota: '',
@@ -209,100 +225,161 @@ if (!empty($search_nombre)) {
                           const total = (cant * monto);
                           return isNaN(total) ? 0.00 : total;
                       }
-                  }" 
-                  class="overflow-y-auto">
-                
+                  }" class="overflow-y-auto">
+
                 <?php if ($abrir_modal_renovar && $cliente_a_renovar): ?>
                     <input type="hidden" name="cliente_id" value="<?= $cliente_a_renovar['id'] ?>">
                 <?php endif; ?>
 
-                <div class="p-6">
+                <div class="p-6 md:p-8 space-y-8">
                     <!-- Sección Datos del Cliente -->
-                    <h4 class="text-lg font-semibold text-blue-400 mb-3">Datos Personales <?= $abrir_modal_renovar ? '(Editar si es necesario)' : '' ?></h4>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                        <div>
-                            <label for="nombre" class="block text-sm font-medium text-slate-300 mb-2">Nombre</label>
-                            <input type="text" id="nombre" name="nombre" required class="w-full input-dark" 
-                                   value="<?= htmlspecialchars($cliente_a_renovar['nombre'] ?? '') ?>">
-                        </div>
-                        <div>
-                            <label for="apellido" class="block text-sm font-medium text-slate-300 mb-2">Apellido</label>
-                            <input type="text" id="apellido" name="apellido" required class="w-full input-dark"
-                                   value="<?= htmlspecialchars($cliente_a_renovar['apellido'] ?? '') ?>">
-                        </div>
-                        <div>
-                            <label for="dni" class="block text-sm font-medium text-slate-300 mb-2">DNI</label>
-                            <input type="text" id="dni" name="dni" required class="w-full input-dark"
-                                   value="<?= htmlspecialchars($cliente_a_renovar['dni'] ?? '') ?>">
-                        </div>
-                        <div>
-                            <label for="telefono" class="block text-sm font-medium text-slate-300 mb-2">Teléfono</label>
-                            <input type="text" id="telefono" name="telefono" class="w-full input-dark"
-                                   value="<?= htmlspecialchars($cliente_a_renovar['telefono'] ?? '') ?>">
-                        </div>
-                        <div class="md:col-span-2">
-                            <label for="direccion" class="block text-sm font-medium text-slate-300 mb-2">Dirección</label>
-                            <input type="text" id="direccion" name="direccion" class="w-full input-dark"
-                                   value="<?= htmlspecialchars($cliente_a_renovar['direccion'] ?? '') ?>">
-                        </div>
-                        <div class="md:col-span-2">
-                            <label for="localidad" class="block text-sm font-medium text-slate-300 mb-2">Localidad</label>
-                            <input type="text" id="localidad" name="localidad" class="w-full input-dark"
-                                   value="<?= htmlspecialchars($cliente_a_renovar['localidad'] ?? '') ?>">
+                    <div class="space-y-4">
+                        <h4
+                            class="text-lg font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">
+                            Datos Personales <?= $abrir_modal_renovar ? '(Editar si es necesario)' : '' ?></h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div>
+                                <label for="nombre"
+                                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Nombre</label>
+                                <input type="text" id="nombre" name="nombre" required
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-sm transition-all outline-none"
+                                    value="<?= htmlspecialchars($cliente_a_renovar['nombre'] ?? '') ?>">
+                            </div>
+                            <div>
+                                <label for="apellido"
+                                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Apellido</label>
+                                <input type="text" id="apellido" name="apellido" required
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-sm transition-all outline-none"
+                                    value="<?= htmlspecialchars($cliente_a_renovar['apellido'] ?? '') ?>">
+                            </div>
+                            <div>
+                                <label for="dni"
+                                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">DNI /
+                                    Documento</label>
+                                <input type="text" id="dni" name="dni" required
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-sm transition-all outline-none"
+                                    value="<?= htmlspecialchars($cliente_a_renovar['dni'] ?? '') ?>">
+                            </div>
+                            <div>
+                                <label for="telefono"
+                                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Teléfono</label>
+                                <div class="relative">
+                                    <span
+                                        class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400"><ion-icon
+                                            name="call-outline"></ion-icon></span>
+                                    <input type="text" id="telefono" name="telefono"
+                                        class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-sm transition-all outline-none"
+                                        value="<?= htmlspecialchars($cliente_a_renovar['telefono'] ?? '') ?>">
+                                </div>
+                            </div>
+                            <div class="md:col-span-2">
+                                <label for="direccion"
+                                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Dirección
+                                    Completa</label>
+                                <input type="text" id="direccion" name="direccion"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-sm transition-all outline-none"
+                                    value="<?= htmlspecialchars($cliente_a_renovar['direccion'] ?? '') ?>">
+                            </div>
+                            <div class="md:col-span-2">
+                                <label for="localidad"
+                                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Localidad
+                                    / Barrio</label>
+                                <input type="text" id="localidad" name="localidad"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-sm transition-all outline-none"
+                                    value="<?= htmlspecialchars($cliente_a_renovar['localidad'] ?? '') ?>">
+                            </div>
                         </div>
                     </div>
 
                     <!-- Sección Datos del Préstamo -->
-                    <h4 class="text-lg font-semibold text-blue-400 mb-3">Datos del Nuevo Crédito</h4>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        
-                        <div>
-                            <label for="cantidad_cuotas" class="block text-sm font-medium text-slate-300 mb-2">Cantidad de Cuotas</label>
-                            <input type="number" id="cantidad_cuotas" name="cantidad_cuotas" x-model.number="cantidad_cuotas" required class="w-full input-dark" placeholder="Ej: 10">
-                        </div>
-                        
-                        <div>
-                            <label for="monto_cuota" class="block text-sm font-medium text-slate-300 mb-2">Monto por Cuota</label>
-                            <input type="number" step="0.01" id="monto_cuota" name="monto_cuota" x-model.number="monto_cuota" required class="w-full input-dark" placeholder="Ej: 6000">
-                        </div>
-                        
-                        <div>
-                            <label for="monto_total" class="block text-sm font-medium text-slate-300 mb-2">Monto Total (Calculado)</label>
-                            <input type="number" step="0.01" id="monto_total" name="monto_total" :value="montoTotalCalculado" readonly class="w-full input-dark bg-slate-600 cursor-not-allowed" placeholder="Cálculo automático">
-                        </div>
+                    <div class="space-y-4">
+                        <h4
+                            class="text-lg font-bold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800 pb-2">
+                            Datos del Nuevo Crédito</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
 
-                        <div>
-                            <label for="frecuencia" class="block text-sm font-medium text-slate-300 mb-2">Frecuencia de Pago</label>
-                            <select id="frecuencia" name="frecuencia" x-model="frecuencia" class="w-full input-dark">
-                                <option value="semanal">Semanal</option>
-                                <option value="quincenal">Quincenal</option>
-                                <option value="mensual">Mensual</option>
-                            </select>
-                        </div>
-                        <div x-show="frecuencia === 'semanal'" x-transition>
-                            <label for="dia_pago_semanal" class="block text-sm font-medium text-slate-300 mb-2">Día de Pago (Semanal)</label>
-                            <select id="dia_pago_semanal" name="dia_pago_semanal" class="w-full input-dark">
-                                <option value="1">Lunes</option>
-                                <option value="2">Martes</option>
-                                <option value="3">Miércoles</option>
-                                <option value="4">Jueves</option>
-                                <option value="5">Viernes</option>
-                                <option value="6">Sábado</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="fecha_inicio" class="block text-sm font-medium text-slate-300 mb-2">Fecha Inicio Crédito</label>
-                            <input type="date" id="fecha_inicio" name="fecha_inicio" required class="w-full input-dark" value="<?= date('Y-m-d') ?>">
+                            <div>
+                                <label for="cantidad_cuotas"
+                                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Cantidad
+                                    de Cuotas</label>
+                                <input type="number" id="cantidad_cuotas" name="cantidad_cuotas"
+                                    x-model.number="cantidad_cuotas" required
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-sm transition-all outline-none"
+                                    placeholder="Ej: 10">
+                            </div>
+
+                            <div>
+                                <label for="monto_cuota"
+                                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Monto
+                                    por Cuota</label>
+                                <div class="relative">
+                                    <span
+                                        class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-400 font-bold">$</span>
+                                    <input type="number" step="0.01" id="monto_cuota" name="monto_cuota"
+                                        x-model.number="monto_cuota" required
+                                        class="w-full pl-8 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-sm transition-all outline-none"
+                                        placeholder="6000">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="monto_total"
+                                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Total
+                                    (Calculado)</label>
+                                <div class="relative">
+                                    <span
+                                        class="absolute inset-y-0 left-0 flex items-center pl-4 text-emerald-500 font-bold">$</span>
+                                    <input type="number" step="0.01" id="monto_total" name="monto_total"
+                                        :value="montoTotalCalculado" readonly
+                                        class="w-full pl-8 pr-4 py-3 rounded-xl border border-emerald-200 dark:border-emerald-800/50 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 font-bold cursor-not-allowed">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="frecuencia"
+                                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Frecuencia</label>
+                                <select id="frecuencia" name="frecuencia" x-model="frecuencia"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-sm transition-all outline-none">
+                                    <option value="semanal">Semanal</option>
+                                    <option value="quincenal">Quincenal</option>
+                                    <option value="mensual">Mensual</option>
+                                </select>
+                            </div>
+                            <div x-show="frecuencia === 'semanal'" x-transition>
+                                <label for="dia_pago_semanal"
+                                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Día de
+                                    Pago</label>
+                                <select id="dia_pago_semanal" name="dia_pago_semanal"
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-sm transition-all outline-none">
+                                    <option value="1">Lunes</option>
+                                    <option value="2">Martes</option>
+                                    <option value="3">Miércoles</option>
+                                    <option value="4">Jueves</option>
+                                    <option value="5">Viernes</option>
+                                    <option value="6">Sábado</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="fecha_inicio"
+                                    class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Fecha
+                                    Inicio</label>
+                                <input type="date" id="fecha_inicio" name="fecha_inicio" required
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 shadow-sm transition-all outline-none"
+                                    value="<?= date('Y-m-d') ?>">
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-slate-700 p-4 text-right sticky bottom-0 z-10">
-                    <button type="button" @click="openModal = false" class="bg-slate-600 text-white py-2 px-4 rounded-md font-semibold hover:bg-slate-500 mr-2">
+                <div
+                    class="bg-slate-50 dark:bg-slate-800/80 p-6 text-right sticky bottom-0 z-10 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3 backdrop-blur-md">
+                    <button type="button" @click="openModal = false"
+                        class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm text-slate-700 dark:text-slate-200 py-2.5 px-6 rounded-full font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
                         Cancelar
                     </button>
-                    <button type="submit" class="bg-blue-600 text-white py-2 px-4 rounded-md font-semibold hover:bg-blue-700">
-                        <?= $abrir_modal_renovar ? 'Guardar Renovación' : 'Guardar Cliente y Préstamo' ?>
+                    <button type="submit"
+                        class="bg-blue-600 text-white py-2.5 px-6 rounded-full font-semibold hover:bg-blue-700 shadow-sm hover:shadow-md focus:ring-2 focus:ring-blue-600 focus:ring-offset-2 transition-all">
+                        <?= $abrir_modal_renovar ? 'Guardar Renovación' : 'Guardar Datos' ?>
                     </button>
                 </div>
             </form>
@@ -312,67 +389,80 @@ if (!empty($search_nombre)) {
 
 
     <!-- INICIO DE LA TABLA DE CLIENTES -->
-    <div class="bg-slate-800 rounded-lg shadow-lg mt-6">
-        
-        <div class="p-4 border-b border-slate-700 text-right">
-            <button id="exportar-pdf" class="bg-green-600 text-white py-2 px-4 rounded-md font-semibold hover:bg-green-700 text-sm">
-                <ion-icon name="document-text-outline" class="align-middle mr-1"></ion-icon>
-                Exportar Lista
+    <div
+        class="bg-white dark:bg-slate-900 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.2)] mt-8 overflow-hidden border border-slate-100 dark:border-slate-800">
+
+        <div
+            class="p-6 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/20">
+            <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <ion-icon name="people" class="text-blue-500"></ion-icon>
+                Listado de Clientes Activos
+            </h2>
+            <button id="exportar-pdf"
+                class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm text-slate-700 dark:text-slate-200 py-2 px-5 rounded-full font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 text-sm flex items-center transition-colors">
+                <ion-icon name="document-text" class="text-lg text-emerald-500 mr-2"></ion-icon>
+                PDF
             </button>
         </div>
 
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[900px]" id="tabla-clientes">
-                <thead class="bg-slate-700">
+            <table class="w-full min-w-[900px] text-left border-collapse" id="tabla-clientes">
+                <thead
+                    class="bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs uppercase tracking-wider font-bold">
                     <tr>
-                        <th class="p-3 text-sm font-semibold text-left text-slate-300">Cliente</th>
-                        <th class="p-3 text-sm font-semibold text-left text-slate-300">Saldo Deudor</th>
-                        <th class="p-3 text-sm font-semibold text-left text-slate-300">Monto Crédito</th>
-                        <th class="p-3 text-sm font-semibold text-left text-slate-300">Valor Cuota</th>
-                        <th class="p-3 text-sm font-semibold text-left text-slate-300">Próx. Vencimiento</th>
-                        <th class="p-3 text-sm font-semibold text-left text-slate-300">Último Pago</th>
-                        <th class="p-3 text-sm font-semibold text-left text-slate-300">Acciones</th>
+                        <th class="p-4 border-b border-slate-200 dark:border-slate-700">Cliente</th>
+                        <th class="p-4 border-b border-slate-200 dark:border-slate-700">Saldo Deudor</th>
+                        <th class="p-4 border-b border-slate-200 dark:border-slate-700">Monto Crédito</th>
+                        <th class="p-4 border-b border-slate-200 dark:border-slate-700">Valor Cuota</th>
+                        <th class="p-4 border-b border-slate-200 dark:border-slate-700">Próx. Vencimiento</th>
+                        <th class="p-4 border-b border-slate-200 dark:border-slate-700">Último Pago</th>
+                        <th class="p-4 border-b border-slate-200 dark:border-slate-700 text-right">Acciones</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody class="text-sm">
                     <?php if (empty($clientes)): ?>
                         <tr>
-                            <td colspan="7" class="text-center p-6 text-slate-400">
+                            <td colspan="7" class="text-center p-8 text-slate-500 dark:text-slate-400">
                                 No se encontraron clientes con los filtros aplicados.
                             </td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($clientes as $c): ?>
-                            <tr class="border-b border-slate-700 hover:bg-slate-700/50">
-                                
-                                <td class="p-3 text-white">
-                                    <a href="index.php?vista=detalle_cliente&prestamo_id=<?= $c['prestamo_id'] ?>" 
-                                       class="text-left font-semibold hover:text-blue-400 transition-colors focus:outline-none">
+                            <tr
+                                class="border-b border-slate-100 dark:border-slate-800/50 hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-colors">
+
+                                <td class="p-4">
+                                    <a href="index.php?vista=detalle_cliente&prestamo_id=<?= $c['prestamo_id'] ?>"
+                                        class="text-left font-bold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-blue-400 transition-colors focus:outline-none block">
                                         <?= htmlspecialchars($c['apellido'] . ', ' . $c['nombre']) ?>
                                     </a>
-                                    <span class="block text-xs text-slate-400">DNI: <?= htmlspecialchars($c['dni']) ?></span>
+                                    <span class="block text-xs font-medium text-slate-500 mt-0.5">DNI:
+                                        <?= htmlspecialchars($c['dni']) ?></span>
                                 </td>
 
-                                <td class="p-3 text-yellow-400 font-bold">
+                                <td class="p-4 text-orange-600 dark:text-orange-400 font-bold">
                                     $<?= number_format($c['saldo_deudor'] ?? 0, 2, ',', '.') ?>
                                 </td>
-                                <td class="p-3 text-slate-300">
+                                <td class="p-4 text-slate-700 dark:text-slate-300 font-medium whitespace-nowrap">
                                     $<?= number_format($c['monto_total'], 2, ',', '.') ?>
                                 </td>
-                                <td class="p-3 text-slate-300">
+                                <td class="p-4 text-slate-700 dark:text-slate-300 font-medium whitespace-nowrap">
                                     $<?= number_format($c['monto_cuota'], 2, ',', '.') ?>
                                 </td>
-                                <td class="p-3 text-slate-300">
-                                    <?php 
+                                <td class="p-4">
+                                    <?php
                                     if ($c['proximo_vencimiento']) {
+                                        echo '<span class="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-md font-medium text-xs bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">';
+                                        echo '<ion-icon name="calendar-outline"></ion-icon>';
                                         echo date('d/m/Y', strtotime($c['proximo_vencimiento']));
+                                        echo '</span>';
                                     } else {
-                                        echo 'Pagado';
+                                        echo '<span class="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-md font-medium text-xs bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400"><ion-icon name="checkmark-done"></ion-icon> Pagado</span>';
                                     }
                                     ?>
                                 </td>
-                                <td class="p-3 text-slate-300">
-                                    <?php 
+                                <td class="p-4 text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
+                                    <?php
                                     if ($c['ultimo_pago']) {
                                         echo date('d/m/Y H:i', strtotime($c['ultimo_pago']));
                                     } else {
@@ -380,12 +470,12 @@ if (!empty($search_nombre)) {
                                     }
                                     ?>
                                 </td>
-                                <td class="p-3">
-                                    <button 
+                                <td class="p-4 text-right">
+                                    <button
                                         @click="clienteSeleccionado = { prestamo_id: <?= $c['prestamo_id'] ?>, nombre: '<?= htmlspecialchars(addslashes($c['apellido'] . ', ' . $c['nombre'])) ?>', monto_cuota: <?= $c['monto_cuota'] ?> }; openPagoModal = true"
-                                        class="bg-green-600 text-white py-1 px-3 rounded-md text-sm font-semibold hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500">
-                                        <ion-icon name="cash-outline" class="align-middle"></ion-icon>
-                                        Pagar
+                                        class="bg-emerald-500 text-white py-1.5 px-4 rounded-full text-xs font-bold hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-colors shadow-sm flex items-center justify-center gap-1 ml-auto">
+                                        <ion-icon name="cash-outline" class="text-sm"></ion-icon>
+                                        Abonar
                                     </button>
                                 </td>
                             </tr>
@@ -399,57 +489,75 @@ if (!empty($search_nombre)) {
 
 
     <!-- MODAL PARA CARGAR PAGO -->
-    <div x-show="openPagoModal" 
-         x-transition:enter="ease-out duration-300" 
-         x-transition:enter-start="opacity-0" 
-         x-transition:enter-end="opacity-100" 
-         x-transition:leave="ease-in duration-200" 
-         x-transition:leave-start="opacity-100" 
-         x-transition:leave-end="opacity-0" 
-         class="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
-         @click.away="openPagoModal = false"
-         style="display: none;">
-        
-        <div @click.stop class="bg-slate-800 rounded-lg shadow-xl w-full max-w-md" 
-             x-show="openPagoModal" 
-             x-transition:enter="ease-out duration-300" 
-             x-transition:enter-start="opacity-0 scale-90" 
-             x-transition:enter-end="opacity-100 scale-100" 
-             x-transition:leave="ease-in duration-200" 
-             x-transition:leave-start="opacity-100 scale-100" 
-             x-transition:leave-end="opacity-0 scale-90">
-            
-            <form action="../src/controllers/guardar_pago.php" method="POST">
-                
-                <div class="flex justify-between items-center border-b border-slate-700 p-4">
-                    <h3 class="text-xl font-semibold text-white">Registrar Pago</h3>
-                    <button type="button" @click="openPagoModal = false" class="text-slate-400 hover:text-white">
-                        <ion-icon name="close-outline" class="text-3xl"></ion-icon>
+    <div x-show="openPagoModal" x-transition:enter="ease-out duration-300"
+        x-transition:enter-start="opacity-0 backdrop-blur-none" x-transition:enter-end="opacity-100 backdrop-blur-sm"
+        x-transition:leave="ease-in duration-200" x-transition:leave-start="opacity-100 backdrop-blur-sm"
+        x-transition:leave-end="opacity-0 backdrop-blur-none"
+        class="fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4"
+        @click.away="openPagoModal = false" style="display: none;">
+
+        <div @click.stop
+            class="bg-white dark:bg-slate-900 rounded-3xl shadow-2xl w-full max-w-md ring-1 ring-slate-200 dark:ring-slate-800 overflow-hidden"
+            x-show="openPagoModal" x-transition:enter="ease-out duration-300 delay-100"
+            x-transition:enter-start="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95"
+            x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100" x-transition:leave="ease-in duration-200"
+            x-transition:leave-start="opacity-100 translate-y-0 sm:scale-100"
+            x-transition:leave-end="opacity-0 translate-y-8 sm:translate-y-0 sm:scale-95">
+
+            <form action="../src/controllers/guardar_pago.php" method="POST" class="flex flex-col h-full">
+
+                <div
+                    class="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 p-6 bg-slate-50/50 dark:bg-slate-800/20">
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                        <div
+                            class="bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 p-2 rounded-xl">
+                            <ion-icon name="wallet" class="text-xl"></ion-icon>
+                        </div>
+                        Registrar Pago
+                    </h3>
+                    <button type="button" @click="openPagoModal = false"
+                        class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition-colors bg-white dark:bg-slate-800 p-1.5 rounded-full border border-slate-200 dark:border-slate-700 shadow-sm">
+                        <ion-icon name="close" class="text-xl block"></ion-icon>
                     </button>
                 </div>
 
-                <div class="p-6">
-                    <p class="text-slate-300 mb-4">
-                        Cliente: <strong class="text-white" x-text="clienteSeleccionado.nombre"></strong>
-                    </p>
-                    
+                <div class="p-8">
+                    <div
+                        class="bg-blue-50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-800/30 rounded-2xl p-4 mb-6 text-center">
+                        <p class="text-sm text-blue-600 dark:text-blue-400 font-semibold mb-1 uppercase tracking-wider">
+                            Cliente Seleccionado</p>
+                        <p class="text-xl font-bold text-slate-900 dark:text-white" x-text="clienteSeleccionado.nombre">
+                        </p>
+                    </div>
+
                     <input type="hidden" name="prestamo_id" :value="clienteSeleccionado.prestamo_id">
                     <input type="hidden" name="usuario_id" value="<?= $_SESSION['usuario_id'] ?>">
-                    
+
                     <div>
-                        <label for="monto_pago" class="block text-sm font-medium text-slate-300 mb-2">Monto a Pagar</label>
-                        <input type="number" step="0.01" id="monto_pago" name="monto_pago" required 
-                               class="w-full input-dark text-2xl"
-                               :placeholder="'Cuota: $ ' + clienteSeleccionado.monto_cuota">
+                        <label for="monto_pago"
+                            class="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-3 text-center">Monto
+                            a Abonar</label>
+                        <div class="relative max-w-xs mx-auto">
+                            <span
+                                class="absolute inset-y-0 left-0 flex items-center pl-6 text-emerald-500 text-2xl font-bold">$</span>
+                            <input type="number" step="0.01" id="monto_pago" name="monto_pago" required
+                                class="w-full pl-12 pr-6 py-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-emerald-500 focus:ring-0 shadow-sm transition-all text-center text-3xl font-black placeholder:text-slate-300"
+                                :placeholder="'Sug. ' + clienteSeleccionado.monto_cuota">
+                        </div>
+                        <p class="text-center text-xs text-slate-500 mt-3 font-medium">El valor de cuota es $<span
+                                x-text="clienteSeleccionado.monto_cuota"></span></p>
                     </div>
                 </div>
 
-                <div class="bg-slate-700 p-4 text-right">
-                    <button type="button" @click="openPagoModal = false" class="bg-slate-600 text-white py-2 px-4 rounded-md font-semibold hover:bg-slate-500 mr-2">
+                <div
+                    class="bg-slate-50 dark:bg-slate-800/80 p-6 text-right mt-auto border-t border-slate-100 dark:border-slate-800 flex justify-end gap-3">
+                    <button type="button" @click="openPagoModal = false"
+                        class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm text-slate-700 dark:text-slate-200 py-3 px-6 rounded-full font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
                         Cancelar
                     </button>
-                    <button type="submit" class="bg-blue-600 text-white py-2 px-4 rounded-md font-semibold hover:bg-blue-700">
-                        Guardar Pago
+                    <button type="submit"
+                        class="bg-emerald-500 text-white py-3 px-8 rounded-full font-bold tracking-wide hover:bg-emerald-600 shadow-sm hover:shadow-md hover:-translate-y-0.5 focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition-all">
+                        Confirmar Pago
                     </button>
                 </div>
             </form>
@@ -467,16 +575,16 @@ if (!empty($search_nombre)) {
         const doc = new jsPDF();
         const titulo = "<?php echo addslashes($titulo_reporte); ?>";
         const head = [['N°', 'Apellido y Nombre', 'Celular', 'Cuotas Pagadas', 'Monto Cuota', 'Saldo Deudor', 'Último Pago']];
-        
+
         // Obtenemos los datos de PHP
         const clientesData = <?php echo json_encode($clientes); ?>;
-        
+
         // --- NUEVO: Obtenemos el total de PHP ---
         const totalSaldoDia = <?php echo $total_saldo_deudor_dia; ?>;
         // --- FIN NUEVO ---
 
         const body = [];
-        
+
         if (clientesData.length === 0) {
             alert("No hay datos para exportar.");
             return;
@@ -486,7 +594,7 @@ if (!empty($search_nombre)) {
             let nro = index + 1;
             let nombre = `${cliente.apellido}, ${cliente.nombre}`;
             let celular = cliente.telefono || 'N/A';
-            let cuotasPagadas = `${cliente.cuotas_pagadas}/${cliente.cantidad_cuotas}`; 
+            let cuotasPagadas = `${cliente.cuotas_pagadas}/${cliente.cantidad_cuotas}`;
             let montoCuota = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(cliente.monto_cuota);
             let saldoDeudor = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(cliente.saldo_deudor || 0);
             let ultimoPago = 'N/A';
@@ -506,24 +614,24 @@ if (!empty($search_nombre)) {
             showFoot: 'lastPage', // Muestra el pie de tabla en la última página
             foot: [
                 [
-                    { 
-                        content: 'Total a Cobrar (del día):', 
+                    {
+                        content: 'Total a Cobrar (del día):',
                         colSpan: 5, // Abarca las primeras 5 columnas
-                        styles: { halign: 'right', fontStyle: 'bold', fontSize: 10 } 
+                        styles: { halign: 'right', fontStyle: 'bold', fontSize: 10 }
                     },
-                    { 
+                    {
                         // El total formateado
                         content: new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(totalSaldoDia),
                         styles: { halign: 'left', fontStyle: 'bold', fontSize: 10 } // Se alinea con Saldo Deudor
                     },
-                    { 
+                    {
                         content: '', // Celda vacía para la última columna
-                        styles: {} 
+                        styles: {}
                     }
                 ]
             ],
             // --- FIN NUEVO ---
-            didDrawPage: function(data) {
+            didDrawPage: function (data) {
                 doc.setFontSize(18);
                 doc.text(titulo, 14, 22);
                 doc.setFontSize(11);
@@ -531,7 +639,7 @@ if (!empty($search_nombre)) {
             },
             startY: 35
         });
-        
+
         doc.output('dataurlnewwindow');
     });
 </script>
@@ -539,21 +647,8 @@ if (!empty($search_nombre)) {
 
 <!-- Estilos -->
 <style>
-    .input-dark {
-        background-color: #334155; /* slate-700 */
-        border: 1px solid #475569; /* slate-600 */
-        color: white;
-        border-radius: 0.375rem; /* rounded-md */
-        padding: 0.5rem 0.75rem; /* px-3 py-2 */
-        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* shadow-sm */
-    }
-    .input-dark:focus {
-        outline: none;
-        border-color: #3b82f6; /* blue-500 */
-        box-shadow: 0 0 0 2px #3b82f6; /* focus:ring-2 focus:ring-blue-500 */
-    }
-    .input-dark[type="date"]::-webkit-calendar-picker-indicator {
-        filter: invert(1);
-    }
+    /* 
+    Se remueven los estilos .input-dark inline porque 
+    ahora se aplican directo desde las clases Tailwind v4 en el HTML.
+*/
 </style>
-

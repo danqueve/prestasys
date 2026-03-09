@@ -95,7 +95,7 @@ try {
 
 } catch (Exception $e) {
     $pdo->rollBack();
-    $_SESSION['mensaje'] = "Error al eliminar el pago: " . $e->getMessage();
+    error_log($e->getMessage()); $_SESSION['mensaje'] = "Error al eliminar el pago:  Intente nuevamente.";
     $_SESSION['mensaje_tipo'] = 'error';
 }
 

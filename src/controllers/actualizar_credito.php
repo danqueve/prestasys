@@ -113,7 +113,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     } catch (Exception $e) {
         // Revertir en caso de error
         $pdo->rollBack();
-        $_SESSION['mensaje'] = "Error al actualizar el crédito: " . $e->getMessage();
+        error_log($e->getMessage()); $_SESSION['mensaje'] = "Error al actualizar el crédito:  Intente nuevamente.";
         $_SESSION['mensaje_tipo'] = 'error';
     }
 

@@ -56,7 +56,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $_SESSION['mensaje_tipo'] = 'success';
 
     } catch (Exception $e) {
-        $_SESSION['mensaje'] = "Error al actualizar el cliente: " . $e->getMessage();
+        error_log($e->getMessage()); $_SESSION['mensaje'] = "Error al actualizar el cliente:  Intente nuevamente.";
         $_SESSION['mensaje_tipo'] = 'error';
     }
 
