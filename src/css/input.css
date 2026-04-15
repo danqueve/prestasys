@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@layer components {
+    .input-dark {
+        @apply bg-slate-700 border border-slate-600 text-white rounded-md px-3 py-2 shadow-sm focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500 transition-all;
+    }
+}
+
+/* Configuramos Webkit Autocomplete para que no se vea feo en Chrome Dark Mode */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+    -webkit-box-shadow: 0 0 0 30px #334155 inset !important;
+    -webkit-text-fill-color: white !important;
+}
